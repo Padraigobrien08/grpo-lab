@@ -58,7 +58,7 @@ runs cost $5.87 of GPU.
 
 ```bash
 uv sync --all-packages
-uv run pytest                                              # 80 tests incl. 3 end-to-end learning runs
+uv run pytest                                              # 85 tests incl. 3 end-to-end learning runs
 uv run train --config trainer/configs/toy.yaml             # tiny random model learns a target token (CPU, seconds)
 uv run train --config trainer/configs/smoke_gsm8k.yaml     # Qwen2.5-0.5B on GSM8K, 3 steps (MPS/CUDA, ~1 GB download)
 GRPO_STORE=runs uv run uvicorn grpo_api.main:app --reload  # API on :8000
