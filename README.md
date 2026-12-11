@@ -118,7 +118,7 @@ tmux new -s train 'source /etc/rp_environment; PYTHONUNBUFFERED=1 uv run train \
 #    the volume attached will do: if the training pod is gone, deploy a CPU pod on the volume.
 #    ls /workspace lists one folder per training pod.
 rsync -az -e 'ssh -p <port>' root@<ip>:/workspace/<pod-id>/grpo-lab/runs/ runs/pulled/<pod-id>/
-uv run runstore merge runs/pulled/<pod-id>/store.sqlite runs/store.sqlite
+uv run runstore merge runs/pulled/<pod-id> runs  # store directories, not .sqlite files
 ```
 
 **Cost controls.**
