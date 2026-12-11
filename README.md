@@ -34,16 +34,16 @@ checkpoint, greedy, on all 1319 test problems.
 | Variant | Overrides | Seeds (greedy %) | Mean | vs base | vs vanilla, Welch 95% CI | Entropy | Length |
 |---|---|---|---|---|---|---|---|
 | Vanilla GRPO (M3) | none | 53.1, 54.1, 53.6 | 53.6 | +6.0 | (baseline) | 0.203 | 291 |
-| Dr. GRPO | `advantage_scale=none`, `loss_aggregation=constant` | 53.0, 52.5 | 52.7 | +5.1 | −0.9 [−2.6, +0.9] | 0.233 | 294 |
-| DAPO-lite | `loss_aggregation=token_mean`, `clip_eps_high=0.28`, `beta=0` | 55.3, 54.4 | 54.8 | +7.2 | +1.2 [−5.8, +8.2] | 0.100 | 249 |
+| Dr. GRPO | `advantage_scale=none`, `loss_aggregation=constant` | 53.0, 52.5, 52.9 | 52.8 | +5.2 | −0.8 [−1.9, +0.3] | 0.231 | 295 |
+| DAPO-lite | `loss_aggregation=token_mean`, `clip_eps_high=0.28`, `beta=0` | 55.3, 54.4, 53.4 | 54.4 | +6.7 | +0.8 [−1.2, +2.7] | 0.096 | 256 |
 
-Entropy and length are means over each run's last 20 training steps. With two seeds per variant
+Entropy and length are means over each run's last 20 training steps. With three seeds per variant
 neither accuracy gap is distinguishable from zero. The training behaviour is: DAPO-lite halves
-the policy's entropy and writes answers about 15% shorter, and 46% of its groups end with all eight
+the policy's entropy and writes answers about 12% shorter, and 46% of its groups end with all eight
 samples agreeing (31% for vanilla), so close to half its batches carry no learning signal. That
 is the problem DAPO's dynamic sampling exists to fix, and "lite" leaves it out. Comparisons are
-in `report/m7-drgrpo.json` and `report/m7-dapo-lite.json` (`evaluate compare --json`). The four
-runs cost $5.87 of GPU.
+in `report/m7-drgrpo.json` and `report/m7-dapo-lite.json` (`evaluate compare --json`). The six
+runs cost $8.82 of GPU.
 
 ## Layout
 
