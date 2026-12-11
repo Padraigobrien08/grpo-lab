@@ -14,9 +14,10 @@ if ! command -v uv >/dev/null; then
 fi
 export PATH="$HOME/.local/bin:$PATH"
 
-# On RunPod only /workspace survives a pod stop (~ is wiped), so keep the HF cache, uv cache and
-# uv's Python there: the venv in /workspace links to that Python. Copy mode avoids cross-device
-# hard-link warnings. After a pod restart, just rerun this script: everything is cached.
+# On RunPod only /workspace (the network volume, see README) outlives the pod (~ is wiped), so keep
+# the HF cache, uv cache and uv's Python there, shared by every pod that mounts the volume: the venv
+# in /workspace links to that Python. Copy mode avoids cross-device hard-link warnings. On a new or
+# restarted pod, just rerun this script: everything is cached.
 if [[ -d /workspace && -z "${HF_HOME:-}" ]]; then
   export HF_HOME=/workspace/hf UV_CACHE_DIR=/workspace/.uv-cache \
     UV_PYTHON_INSTALL_DIR=/workspace/.uv-python UV_LINK_MODE=copy
