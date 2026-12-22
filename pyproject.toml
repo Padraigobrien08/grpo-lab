@@ -20,4 +20,5 @@ known-first-party = ["grpo_lab", "grpo_api", "runstore"]
 
 [tool.pytest.ini_options]
 testpaths = ["runstore/tests", "trainer/tests", "api/tests"]
+pythonpath = ["scripts"]  # so tests can import scripts/site_results.py
 markers = ["smoke: end-to-end learning test on a tiny random model (CPU, ~tens of seconds)"]

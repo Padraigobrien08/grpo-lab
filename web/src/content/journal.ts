@@ -26,10 +26,10 @@ const PR = (n: number) => ({
 
 /** The strip under the page title: the project's current state in a few measured facts. */
 export const STATUS = [
-  "85 tests green",
+  "100 tests green",
   "Qwen2.5-0.5B on GSM8K",
   "+6.0 pts greedy over base",
-  "M7 done: $5.87 of GPU",
+  "M7, three seeds each: $8.82 of GPU",
 ];
 
 export const JOURNAL: JournalEntry[] = [
@@ -172,5 +172,80 @@ export const JOURNAL: JournalEntry[] = [
       { label: "Compare", href: "/compare" },
       { label: "PR #8", href: "https://github.com/Padraigobrien08/grpo-lab/pull/8" },
     ],
+  },
+  {
+    id: "m7-seed-2",
+    date: "2026-12-11",
+    milestone: "M7 · RQ1 ablations",
+    title: "A third seed narrowed the intervals and still separated nothing",
+    body: [
+      "We trained seed 2 of Dr. GRPO and DAPO-lite with the same configs, so every recipe now has three seeds. Dr. GRPO averages 52.8% (+5.2 points over base) and DAPO-lite 54.4% (+6.7), against vanilla's 53.6% (+6.0).",
+      "Against vanilla, DAPO-lite's Welch 95% interval shrank from [−5.8, +8.2] to [−1.2, +2.7], and Dr. GRPO's from [−2.6, +0.9] to [−1.9, +0.3]. Both still include zero. The difference in behaviour held: DAPO-lite's entropy over the last 20 steps is 0.096 against 0.203, and all eight samples agree in 46% of its groups against 31%.",
+    ],
+    figures: [
+      { value: "−0.8 / +0.8", label: "points vs vanilla, Dr. GRPO / DAPO-lite; both CIs include zero" },
+      { value: "46% vs 31%", label: "groups with no signal, DAPO-lite vs vanilla, last 20 steps" },
+      { value: "$8.82", label: "of GPU for all six M7 runs" },
+    ],
+    caveat:
+      "The seed-2 pods stopped themselves with their results on pod volumes, and when their hosts' GPUs were rented out we couldn't reach the results for hours. Runs now write to a network volume that any pod in the data center can mount.",
+    links: [{ label: "Compare", href: "/compare" }, PR(9)],
+  },
+  {
+    id: "problem-map",
+    date: "2026-12-22",
+    milestone: "Dashboard",
+    title: "Six points is what's left after 177 problems fixed and 98 broken",
+    body: [
+      "The headline gain is a net figure. Averaged over the three vanilla seeds, GRPO gets 177 test problems right that the base model got wrong, and loses 98 that it had right. The site now opens on that split, and the problem map shows all 1,319 with every run's answer.",
+      "All nine trained runs, across the three recipes, fix the same 25 problems. The base model had already solved each of those at least once in 16 samples, which fits what pass@k showed: training mostly makes answers it could already find more likely.",
+      "We also checked whether the gain is only better formatting. Accepting the last number written, boxed or not, still leaves +5.2 points of the 6.0.",
+    ],
+    figures: [
+      { value: "177 / 98", label: "problems fixed / broken per vanilla seed, mean of three" },
+      { value: "25 / 7", label: "problems fixed / broken by all nine trained runs" },
+      { value: "+5.2 pts", label: "gain when an unboxed final number also counts" },
+    ],
+    caveat:
+      "Each square is one greedy answer, so some flips are luck. The base model got three of the seven problems that every run broke in none of its 16 samples, so its greedy success there says little about what it could do.",
+    links: [{ label: "Problem map", href: "/problems" }],
+  },
+  {
+    id: "before-and-after",
+    date: "2026-12-22",
+    milestone: "Dashboard",
+    title: "Most of the problems GRPO broke were bad luck",
+    body: [
+      "A problem counts as broken when the base model's one greedy answer was right and the trained model's was wrong. We went back to the 16 sampled answers for those same problems. After training they were better, not worse: 40% right, up from 26%.",
+      "Choosing problems this way favours the base model, because each one is a case where it succeeded and the trained model failed. The trained model still came out ahead. The sampled score fell on only about 13 of the 98 broken problems per seed.",
+      "The new answers page shows five problems in full, before and after, including one training may have made worse and one neither model ever solved.",
+    ],
+    figures: [
+      { value: "26% → 40%", label: "sampled answers right on the broken problems, mean of three seeds" },
+      { value: "13 of 98", label: "broken problems whose sampled score fell" },
+      { value: "9 of 177", label: "fixes that only corrected the format" },
+    ],
+    caveat:
+      "Sixteen samples is a rough estimate for any one problem, so only the averages carry weight. The five examples were picked by hand.",
+    links: [{ label: "Before and after", href: "/answers" }],
+  },
+  {
+    id: "format-only-groups",
+    date: "2026-12-22",
+    milestone: "Dashboard",
+    title: "In half the all-wrong groups, GRPO could only learn to finish its answer",
+    body: [
+      "The reward is 1 for a right answer plus 0.1 for boxing it. Across 1,488 logged groups from the three vanilla seeds, 215 had no right answer. In 116 of those, some samples had a box and some didn't, so the box was the only thing separating them. In 99 of the 116, every sample without a box had been cut off at the 512-token limit, so the lesson was mostly to finish in time.",
+      "Vanilla GRPO divides by the group's spread, which cancels the size of the reward. One unboxed answer among seven wrong ones is pushed down by 2.47, as hard as one wrong answer among seven right ones, and the seven wrong answers go up. Dr. GRPO skips the division, so the same group moves by less than 0.1.",
+      "The logs also correct our estimate of wasted groups. If every question were equally hard, 56% right would make 1% of groups all right or all wrong. The real figure was 35%.",
+    ],
+    figures: [
+      { value: "116 of 215", label: "all-wrong groups where only the box differed" },
+      { value: "27%", label: "logged groups with eight identical rewards" },
+      { value: "1% → 35%", label: "all-right or all-wrong groups, equal-difficulty estimate vs logged" },
+    ],
+    caveat:
+      "Rollouts are logged every ten steps, so this is a sample of training. We haven't tested whether these pushes change accuracy; that would need a run with the format reward off.",
+    links: [{ label: "How it learns", href: "/how-it-learns" }],
   },
 ];

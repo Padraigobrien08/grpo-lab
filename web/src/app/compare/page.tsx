@@ -6,7 +6,7 @@ import { CompareView } from "./compare-view";
 
 export default function ComparePage() {
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8">
+    <main className="mx-auto flex w-full max-w-6xl 2xl:max-w-[88rem] flex-1 flex-col gap-6 px-4 py-8">
       <header className="flex flex-col gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">Compare</h1>
         <p className="max-w-3xl text-sm text-muted-foreground">

@@ -1,0 +1,231 @@
+{
+  "logged": 1488,
+  "wasted": 404,
+  "right_rate": 0.5569556451612904,
+  "all_wrong_cut_off": 99,
+  "by_right": [
+    {
+      "groups": 215,
+      "wasted": 99
+    },
+    {
+      "groups": 114,
+      "wasted": 0
+    },
+    {
+      "groups": 133,
+      "wasted": 0
+    },
+    {
+      "groups": 117,
+      "wasted": 0
+    },
+    {
+      "groups": 122,
+      "wasted": 0
+    },
+    {
+      "groups": 129,
+      "wasted": 0
+    },
+    {
+      "groups": 145,
+      "wasted": 0
+    },
+    {
+      "groups": 208,
+      "wasted": 0
+    },
+    {
+      "groups": 305,
+      "wasted": 305
+    }
+  ],
+  "examples": {
+    "one_right": {
+      "prompt_id": "train-440",
+      "run_id": "gsm8k-grpo-seed1-20261125-103906-940f14",
+      "step": 230,
+      "q": "Cori is 3 years old today.  In 5 years, she will be one-third the age of her aunt.  How old is her aunt today?",
+      "answers": [
+        "5",
+        "24",
+        "19",
+        "-10",
+        null,
+        "24",
+        "24",
+        "24"
+      ],
+      "correct": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "boxed": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "gold": "19"
+    },
+    "half_right": {
+      "prompt_id": "train-2978",
+      "run_id": "gsm8k-grpo-20261124-122830-3d7458",
+      "step": 80,
+      "q": "James buys 3 shirts for $60.  There is a 40% off sale.  How much did he pay per shirt after the discount?",
+      "answers": [
+        "8",
+        "108",
+        "12",
+        "12",
+        "4",
+        "12",
+        "108",
+        "12"
+      ],
+      "correct": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "boxed": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "gold": "12"
+    },
+    "one_wrong": {
+      "prompt_id": "train-3500",
+      "run_id": "gsm8k-grpo-seed2-20261125-121758-66117e",
+      "step": 60,
+      "q": "I run 12 miles in 90 minutes. What is my average speed in miles per hour?",
+      "answers": [
+        "8",
+        "8",
+        "8",
+        "720",
+        "8",
+        "8",
+        "8",
+        "8"
+      ],
+      "correct": [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "boxed": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "gold": "8"
+    },
+    "format_only": {
+      "prompt_id": "train-2405",
+      "run_id": "gsm8k-grpo-seed1-20261125-103906-940f14",
+      "step": 240,
+      "q": "Lily types 15 words a minute and takes a 2-minute break every 10 minutes. How long does it take for Lily to type 255 words?",
+      "answers": [
+        "323",
+        "150",
+        "14",
+        "16",
+        "14",
+        null,
+        "29",
+        "29"
+      ],
+      "correct": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "boxed": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "gold": "19"
+    },
+    "all_wrong": {
+      "prompt_id": "train-6186",
+      "run_id": "gsm8k-grpo-20261124-122830-3d7458",
+      "step": 70,
+      "q": "Tom turned 32 years old 5 years ago.  7 years ago Jim was 5 years older than half Tom's age.  How old is Jim in 2 years?",
+      "answers": [
+        "32",
+        "17",
+        "39",
+        "26.5",
+        "15",
+        "25.5",
+        "39",
+        "32.5"
+      ],
+      "correct": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "boxed": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "gold": "29"
+    }
+  }
+}
