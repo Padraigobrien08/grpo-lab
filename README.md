@@ -5,8 +5,8 @@ looking inside training: **[grpo-lab-seven.vercel.app](https://grpo-lab-seven.ve
 (recorded runs; no GPU or server behind it). See [SPEC.md](SPEC.md) for the research questions, scope and milestones.
 
 **Status:** MVP done (M0–M4: scaffold, algorithm core, first GSM8K run, eval harness, dashboard).
-M7 (RQ1 ablations) has its first sweep: two seeds each of Dr. GRPO and DAPO-lite, below. Next: a
-third seed of each, DAPO's dynamic sampling, and M5 (parity with TRL's `GRPOTrainer`); see
+M7 (RQ1 ablations) has three seeds each of Dr. GRPO and DAPO-lite, below. Next: DAPO's dynamic
+sampling, and M5 (parity with TRL's `GRPOTrainer`); see
 [SPEC.md](SPEC.md) §6.
 
 ## Result
@@ -45,6 +45,11 @@ is the problem DAPO's dynamic sampling exists to fix, and "lite" leaves it out. 
 in `report/m7-drgrpo.json` and `report/m7-dapo-lite.json` (`evaluate compare --json`). The six
 runs cost $8.82 of GPU.
 
+**Not run yet:** `scripts/m7_run.sh` also has a `no-format` variant (`task.params.format_weight=0.0`),
+which drops the 0.1 reward for boxing an answer. In 116 of the 215 logged vanilla groups with no
+right answer, the box was the only thing separating the samples; this run would test whether that
+affects accuracy. `PILOT=1 bash scripts/m7_run.sh no-format 0` is a 20-step check without scoring.
+
 ## Layout
 
 | Path | What |
@@ -52,13 +57,13 @@ runs cost $8.82 of GPU.
 | `runstore/` | On-disk run store (SQLite + Parquet): the only contract between trainer and API |
 | `trainer/` | `grpo_lab`: rollouts, rewards, advantages, loss, training loop (PyTorch) |
 | `api/` | Read-only FastAPI over the run store (no torch dependency) |
-| `web/` | Next.js + shadcn/ui dashboard: runs, metric curves, rollout inspector (static site) |
+| `web/` | Next.js + shadcn/ui site: results pages, runs, metric curves, rollout inspector (static) |
 
 ## Quickstart
 
 ```bash
 uv sync --all-packages
-uv run pytest                                              # 85 tests incl. 3 end-to-end learning runs
+uv run pytest                                              # 100 tests incl. 3 end-to-end learning runs
 uv run train --config trainer/configs/toy.yaml             # tiny random model learns a target token (CPU, seconds)
 uv run train --config trainer/configs/smoke_gsm8k.yaml     # Qwen2.5-0.5B on GSM8K, 3 steps (MPS/CUDA, ~1 GB download)
 GRPO_STORE=runs uv run uvicorn grpo_api.main:app --reload  # API on :8000
@@ -163,8 +168,23 @@ uv run evaluate compare evals/base evals/<run_a> evals/<run_b> evals/<run_c> \
 
 ## Dashboard (M4)
 
-Four views over the run store: **Runs** (final metrics and the config keys that differ between
-runs), **Run detail** (metric curves with EMA smoothing; click a chart to open the rollouts logged
+**Results pages.** These explain the result, from JSON committed to the repo:
+
+| Page | What it shows |
+|---|---|
+| `/` | The headline result, and the problems training fixed and broke |
+| `/problems` | All 1,319 test problems, with every run's answer |
+| `/answers` | Five hand-picked problems, with full answers before and after training |
+| `/how-it-learns` | Real training groups of eight: how rewards become advantages under GRPO and Dr. GRPO |
+| `/journal` | What we did and found, in date order |
+
+`uv run --all-packages python scripts/site_results.py` rebuilds the JSON for the first four from
+`evals/` and `runs/`. Both are gitignored, so the output is committed and the site builds from a
+clean checkout. Rerun it when the eval results change. The journal is written by hand in
+`web/src/content/journal.ts`.
+
+**Run views.** Four views over the run store: **Runs** (`/runs`: final metrics and the config keys
+that differ between runs), **Run detail** (metric curves with EMA smoothing; click a chart to open the rollouts logged
 nearest that step), the **Rollout inspector** (pick a logged step and a prompt to see all G
 samples with their rewards, advantages, lengths and boxed answers) and **Compare** (runs grouped
 by training config, seeds pooled: a mean curve with a 95% t-band per group, labelled by what each
@@ -176,13 +196,13 @@ the first `log.trace_groups` groups (default 2; `0` turns it off). For those gro
 (−log p under the sampling policy), **entropy**, **KL** to the reference, or the **ratio**
 π/π_old. One scale is shared across the group so siblings compare token by token; hover a token
 for all its values. The values are copied from tensors the update already computes, so tracing
-adds no forward passes. On GSM8K it adds 5–9 MB of snapshot JSON per 300-step run (measured on
-the four M7 runs; shorter answers make smaller traces).
+adds no forward passes. On GSM8K it adds 4–7 MB of snapshot JSON per 300-step run (measured on
+the six M7 runs; shorter answers make smaller traces).
 Ratio is exactly 1 when `algo.num_iterations` is 1, and KL is absent when `algo.beta` is 0, so
 the inspector disables those views.
 
-It's a static Next.js site (`output: "export"`) that fetches JSON in the browser, from one of two
-sources behind the same paths:
+It's a static Next.js site (`output: "export"`). The run views fetch JSON in the browser, from one of
+two sources behind the same paths:
 
 ```bash
 # A snapshot: every API response written to web/public/data/<path>.json (gitignored).
