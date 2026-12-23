@@ -56,7 +56,7 @@ export function RunDetailView() {
   return (
     <>
       <header className="flex flex-col gap-4">
-        <BackLink href="/">Runs</BackLink>
+        <BackLink href="/runs">Runs</BackLink>
         <div className="flex flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-semibold tracking-tight">{run.data.name}</h1>

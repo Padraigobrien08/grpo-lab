@@ -76,7 +76,7 @@ export function ErrorBlock({ error }: { error: string }) {
           ? "This run or step isn\u2019t in the data. The link may be old, or the dashboard was exported before the run finished."
           : "The data didn\u2019t load. Reload the page; if it keeps failing, the snapshot or API may be missing this file."}
       </p>
-      <Link href="/" className="w-fit text-sm font-medium underline underline-offset-4">
+      <Link href="/runs" className="w-fit text-sm font-medium underline underline-offset-4">
         Back to all runs
       </Link>
       <p className="font-mono text-xs text-muted-foreground/80">{error}</p>

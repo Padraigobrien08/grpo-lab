@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "grpo-lab",
-  description: "Dashboard for from-scratch GRPO runs: metric curves and rollout groups.",
+  description: "GRPO from scratch in PyTorch on a 0.5B model: what training fixed, what it broke, and every run behind it.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

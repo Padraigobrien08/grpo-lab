@@ -164,6 +164,22 @@
     font-size: 1.05em;
   }
 }
+/* ---- /, /problems, /answers and /how-it-learns. Sit inside .journal for the paper, ink and link styles below, and add the
+   outcome colours for the problem grid. */
+.home {
+  --kept: #a9a4a0;
+  --wrong: #dedad7;
+  --broke: #e06a30;
+  --broke-ink: #a3400c;
+}
+@media (prefers-color-scheme: dark) {
+  .home {
+    --kept: #77716c;
+    --wrong: #33302e;
+    --broke: #e8834f;
+    --broke-ink: #f09a6c;
+  }
+}
 /* ---- /journal: the lab notebook, in the editorial style of nanogpt-pob.dev -------------------
    Scoped to .journal so the dashboard pages keep their own look. Warm paper, near-black ink,
    one teal accent; serif for prose, mono only for measured figures and code. */

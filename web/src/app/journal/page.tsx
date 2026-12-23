@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import { Source_Serif_4 } from "next/font/google";
 import Link from "next/link";
 import { Fragment } from "react";
 
 import { JOURNAL, type JournalEntry, STATUS } from "@/content/journal";
-
-const serif = Source_Serif_4({ subsets: ["latin"], variable: "--font-serif", display: "swap" });
+import { serif } from "@/lib/fonts";
 
 export const metadata: Metadata = {
   title: "What we did · grpo-lab",

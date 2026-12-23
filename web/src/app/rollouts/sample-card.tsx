@@ -1,13 +1,11 @@
 "use client";
 
-import "katex/dist/katex.min.css";
-
 import { useEffect, useRef, useState } from "react";
 
+import { CompletionText } from "@/components/completion-text";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { RolloutRow, TraceRow } from "@/lib/api";
-import { renderTex, splitMath } from "@/lib/math";
 import { components } from "@/lib/rollouts";
 import type { Scale, TokenView } from "@/lib/traces";
 import { cn } from "@/lib/utils";
@@ -129,39 +127,7 @@ function Completion({ text }: { text: string }) {
           !open && overflows && "[mask-image:linear-gradient(to_bottom,black_70%,transparent)]",
         )}
       >
-        {splitMath(text).map((seg, i, all) => {
-          if (seg.kind === "text") {
-            // display math is a block already: drop the newline either side of it
-            const isBlock = (s: (typeof all)[number] | undefined) => s?.kind === "math" && s.display;
-            let t = seg.text;
-            if (isBlock(all[i - 1])) t = t.replace(/^[ \t]*\n/, "");
-            if (isBlock(all[i + 1])) t = t.replace(/\n[ \t]*$/, "");
-            return <span key={i}>{t}</span>;
-          }
-          const html = renderTex(seg.tex, seg.display);
-          const answer = seg.tex.includes("\\boxed");
-          if (html === null) {
-            return (
-              <code key={i} className="font-mono text-xs">
-                {seg.source}
-              </code>
-            );
-          }
-          const Tag = seg.display ? "div" : "span";
-          return (
-            <Tag
-              key={i}
-              className={cn(
-                "whitespace-normal",
-                seg.display && "my-1 overflow-x-auto",
-                answer && "rounded bg-answer px-1",
-                answer && seg.display && "w-fit",
-              )}
-              // KaTeX escapes the TeX it renders, and trust is off (see lib/math.ts)
-              dangerouslySetInnerHTML={{ __html: html }}
-            />
-          );
-        })}
+        <CompletionText text={text} />
       </div>
       {(overflows || open) && (
         <Button

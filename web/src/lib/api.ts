@@ -62,6 +62,7 @@ export type TraceRow = {
 const API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
 
 export function dataUrl(path: string): string {
+  if (path.endsWith(".json")) return path; // a file committed in public/, not an API response
   return API_URL ? `${API_URL}${path}` : `/data${path}.json`;
 }
 
