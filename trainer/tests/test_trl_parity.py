@@ -3,9 +3,10 @@
 Both real training loops run end to end on a tiny Qwen2. Only ``generate`` is replaced, by a
 script that returns the same completions to both, so everything else is each trainer's own code:
 padding, stop-token masking, advantages, log-probs, loss, micro-batching, clipping and AdamW.
+The TRL trainer is built by scripts/trl_run.py, so this also checks the settings of real TRL runs.
 We then compare the gradients and learning rate at every optimizer step, and the final weights.
 
-Not covered: real sampling, bf16 autocast, the GSM8K prompts and rewards, LR warmup.
+Not covered: real sampling, bf16 autocast, the GSM8K prompts and rewards.
 
 Needs the optional ``parity`` group, otherwise it is skipped::
 
@@ -19,11 +20,9 @@ from dataclasses import dataclass, field
 
 import pytest
 import torch
-from datasets import Dataset
 from tokenizers import Tokenizer, models, pre_tokenizers
 from torch.optim.optimizer import register_optimizer_step_pre_hook
 from transformers import (
-    AutoModelForCausalLM,
     PreTrainedTokenizerFast,
     Qwen2Config,
     Qwen2ForCausalLM,
@@ -32,12 +31,15 @@ from transformers import (
 
 import grpo_lab.train as ours
 from grpo_lab.config import Config
+from grpo_lab.models import load_policy
 from grpo_lab.tasks import Prompt, Task
 
-trl = pytest.importorskip("trl")
+pytest.importorskip("trl")
+from trl_run import make_trainer  # noqa: E402  (imports trl)
 
 PAD, EOS, UNK, VOCAB = 0, 1, 2, 64
 GROUP, PROMPTS_PER_STEP, MICRO, MAX_NEW = 4, 4, 8, 12
+WARMUP = 2
 BATCHES = 4  # the policy equals the reference on the first, so its KL gradient is zero there
 # LR is large so that four batches move the policy enough for KL and clipping to matter.
 LR, BETAS, MAX_GRAD_NORM = 1e-2, (0.9, 0.99), 1.0
@@ -46,25 +48,13 @@ FORMAT_WEIGHT = 0.1
 # wrong setting below (Adam's beta2) gave 2e-3 in the gradients.
 TOLERANCE = 5e-4
 
-# name -> (our algo settings, the TRL options that should mean the same thing)
+# name -> our algo settings
 VARIANTS = {
-    "grpo": (
-        dict(beta=0.04, advantage_scale="std", loss_aggregation="sequence_mean"),
-        dict(beta=0.04, scale_rewards="group", loss_type="grpo"),
-    ),
-    "dr-grpo": (
-        dict(beta=0.04, advantage_scale="none", loss_aggregation="constant"),
-        dict(beta=0.04, scale_rewards="none", loss_type="dr_grpo"),
-    ),
-    "dapo-lite": (
-        dict(beta=0.0, clip_eps_high=0.28, loss_aggregation="token_mean"),
-        dict(beta=0.0, epsilon_high=0.28, loss_type="dapo"),
-    ),
+    "grpo": dict(beta=0.04, advantage_scale="std", loss_aggregation="sequence_mean"),
+    "dr-grpo": dict(beta=0.04, advantage_scale="none", loss_aggregation="constant"),
+    "dapo-lite": dict(beta=0.0, clip_eps_high=0.28, loss_aggregation="token_mean"),
     # A second pass over each batch moves the ratio away from 1, so clipping takes effect.
-    "grpo-two-passes": (
-        dict(beta=0.04, clip_eps_high=0.28, num_iterations=2),
-        dict(beta=0.04, epsilon_high=0.28, num_iterations=2, loss_type="grpo"),
-    ),
+    "grpo-two-passes": dict(beta=0.04, clip_eps_high=0.28, num_iterations=2),
 }
 
 # One TRL option set wrong at a time. The comparison must notice each one.
@@ -209,9 +199,8 @@ def prompts() -> list[str]:
     ]
 
 
-def run_ours(monkeypatch, tmp_path, checkpoint, prompts, algo: dict) -> Trace:
-    trace = Trace()
-    cfg = Config.model_validate(
+def make_config(checkpoint: str, algo: dict) -> Config:
+    return Config.model_validate(
         dict(
             name="parity",
             device="cpu",
@@ -225,11 +214,17 @@ def run_ours(monkeypatch, tmp_path, checkpoint, prompts, algo: dict) -> Trace:
                 lr=LR,
                 adam_betas=BETAS,
                 max_grad_norm=MAX_GRAD_NORM,
+                warmup_steps=WARMUP,
             ),
-            log=dict(store_dir=str(tmp_path / "ours")),
         )
     )
-    model, _ = ours.load_policy(cfg.model, torch.device("cpu"))
+
+
+def run_ours(monkeypatch, tmp_path, checkpoint, prompts, algo: dict) -> Trace:
+    trace = Trace()
+    cfg = make_config(checkpoint, algo)
+    cfg.log.store_dir = str(tmp_path / "ours")
+    model, _ = load_policy(cfg.model, torch.device("cpu"))
     tokenizer = load_tokenizer(checkpoint)
     monkeypatch.setattr(ours, "load_policy", lambda *_: (model, tokenizer))
     monkeypatch.setattr(ours, "build_task", lambda *_: ScriptedTask(prompts, tokenizer))
@@ -244,44 +239,14 @@ def run_ours(monkeypatch, tmp_path, checkpoint, prompts, algo: dict) -> Trace:
     return trace
 
 
-def run_trl(monkeypatch, tmp_path, checkpoint, prompts, options: dict) -> Trace:
+def run_trl(monkeypatch, tmp_path, checkpoint, prompts, algo: dict, **options) -> Trace:
+    """``options`` replace the TRL options that trl_run.py derives from the config."""
     trace = Trace()
-    settings = dict(
-        max_steps=BATCHES * options.get("num_iterations", 1),  # TRL counts optimizer steps
-        num_generations=GROUP,
-        max_completion_length=MAX_NEW,
-        per_device_train_batch_size=MICRO,
-        gradient_accumulation_steps=PROMPTS_PER_STEP * GROUP // MICRO,
-        reward_weights=[1.0, FORMAT_WEIGHT],
-        learning_rate=LR,
-        lr_scheduler_type="constant",  # TRL default: linear decay
-        adam_beta1=BETAS[0],
-        adam_beta2=BETAS[1],  # TRL default: 0.999
-        max_grad_norm=MAX_GRAD_NORM,
-        # TRL default: True, which multiplies the KL term by the ratio. That changes the KL
-        # gradient even when the ratio is 1. We use the KL term from the original GRPO paper.
-        use_bias_correction_kl=False,
-    )
-    args = trl.GRPOConfig(
-        output_dir=str(tmp_path / "trl"),
-        use_cpu=True,
-        bf16=False,
-        report_to="none",
-        save_strategy="no",
-        disable_tqdm=True,
-        shuffle_dataset=False,
-        **{**settings, **options},
-    )
-    trainer = trl.GRPOTrainer(
-        model=AutoModelForCausalLM.from_pretrained(checkpoint, dtype=torch.float32),
-        reward_funcs=[
-            lambda completion_ids, **_: [correct(c) for c in completion_ids],
-            lambda completion_ids, **_: [formatted(c) for c in completion_ids],
-        ],
-        args=args,
-        train_dataset=Dataset.from_dict({"prompt": prompts}),
-        processing_class=load_tokenizer(checkpoint),
-    )
+    cfg = make_config(checkpoint, algo)
+    model, _ = load_policy(cfg.model, torch.device("cpu"))
+    tokenizer = load_tokenizer(checkpoint)
+    task = ScriptedTask(prompts, tokenizer)
+    trainer = make_trainer(cfg, model, tokenizer, task, tmp_path / "trl", **options)
     monkeypatch.setattr(Qwen2ForCausalLM, "generate", scripted_generate(trace))
     recorded(trace, trainer.model, trainer.train)
     return trace
@@ -303,12 +268,13 @@ def errors(a: Trace, b: Trace) -> tuple[float, float]:
 
 @pytest.mark.parametrize("variant", VARIANTS)
 def test_same_updates_as_trl(monkeypatch, tmp_path, checkpoint, prompts, variant):
-    algo, options = VARIANTS[variant]
+    algo = VARIANTS[variant]
     mine = run_ours(monkeypatch, tmp_path, checkpoint, prompts, algo)
-    theirs = run_trl(monkeypatch, tmp_path, checkpoint, prompts, options)
+    theirs = run_trl(monkeypatch, tmp_path, checkpoint, prompts, algo)
 
     assert mine.sampling == theirs.sampling
     assert mine.lrs == theirs.lrs
+    assert mine.lrs[0] == LR / WARMUP
     assert len(mine.grads) == BATCHES * algo.get("num_iterations", 1)
     grad_error, update_error = errors(mine, theirs)
     assert grad_error < TOLERANCE
@@ -326,7 +292,7 @@ def test_same_updates_as_trl(monkeypatch, tmp_path, checkpoint, prompts, variant
     ("variant", "wrong"), WRONG_OPTIONS, ids=[f"{v}-{next(iter(w))}" for v, w in WRONG_OPTIONS]
 )
 def test_a_wrong_setting_is_noticed(monkeypatch, tmp_path, checkpoint, prompts, variant, wrong):
-    algo, options = VARIANTS[variant]
+    algo = VARIANTS[variant]
     mine = run_ours(monkeypatch, tmp_path, checkpoint, prompts, algo)
-    theirs = run_trl(monkeypatch, tmp_path, checkpoint, prompts, {**options, **wrong})
+    theirs = run_trl(monkeypatch, tmp_path, checkpoint, prompts, algo, **wrong)
     assert errors(mine, theirs)[0] > 2 * TOLERANCE
