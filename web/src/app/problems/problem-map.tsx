@@ -83,10 +83,18 @@ export function ProblemMap() {
     if (problem !== undefined) select(problem);
   };
   const step = (e: React.KeyboardEvent) => {
-    const by = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -rows, ArrowRight: rows }[e.key];
-    if (by === undefined) return;
+    const at = position[selected];
+    const to = {
+      ArrowUp: at - 1,
+      ArrowDown: at + 1,
+      ArrowLeft: at - rows,
+      ArrowRight: at + rows,
+      Home: 0,
+      End: order.length - 1,
+    }[e.key];
+    if (to === undefined) return;
     e.preventDefault();
-    const problem = order[position[selected] + by];
+    const problem = order[to];
     if (problem !== undefined) select(problem);
   };
   /** The next problem after the selected one that passes, wrapping round. */
@@ -124,15 +132,16 @@ export function ProblemMap() {
             onChange={(v) => set({ order: v === "test" ? v : null })}
           />
         </div>
-        {/* A slider to assistive tech: one value out of many, moved with the arrow keys. */}
+        {/* A slider to assistive tech: one value out of many, moved with the arrow keys. Its number
+            is the place on the grid, which moves in step with the keys; the text names the problem. */}
         <svg
           viewBox={`0 0 ${GRID_COLS * 10} ${rows * 10}`}
           role="slider"
           tabIndex={0}
           aria-label="Selected problem"
-          aria-valuemin={0}
-          aria-valuemax={problems.length - 1}
-          aria-valuenow={selected}
+          aria-valuemin={1}
+          aria-valuemax={problems.length}
+          aria-valuenow={position[selected] + 1}
           aria-valuetext={`Problem ${selected}, ${state.label}`}
           onClick={pick}
           onKeyDown={step}

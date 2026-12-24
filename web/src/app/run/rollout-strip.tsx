@@ -52,15 +52,13 @@ export function RolloutStrip({
           ))}
         </select>
       </label>
-      <div
+      <nav
         className="relative hidden h-7 rounded-md bg-muted/60 sm:block"
-        role="list"
         aria-label="Logged steps"
       >
         {steps.map((s) => (
           <Link
             key={s}
-            role="listitem"
             href={href(s)}
             title={`Step ${s}`}
             aria-label={`Rollouts at step ${s}`}
@@ -70,7 +68,7 @@ export function RolloutStrip({
             <span className="my-1.5 w-px bg-foreground/40 transition-colors group-hover:w-0.5 group-hover:bg-foreground group-focus-visible:bg-foreground" />
           </Link>
         ))}
-      </div>
+      </nav>
     </div>
   );
 }
