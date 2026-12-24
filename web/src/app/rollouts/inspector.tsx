@@ -134,7 +134,7 @@ export function RolloutInspector() {
       {rows.state !== "ready" ? (
         <InspectorSkeleton bodyOnly />
       ) : (
-        <div className="grid min-w-0 gap-4 lg:grid-cols-[17rem_minmax(0,1fr)]">
+        <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[17rem_minmax(0,1fr)]">
           <GroupList
             groups={groups}
             selected={selected}
@@ -261,7 +261,7 @@ function GroupView({
           </div>
         )}
       </div>
-      <div className="grid gap-3 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
         {group.samples.map((s) => (
           <SampleCard
             key={s.sample_idx}

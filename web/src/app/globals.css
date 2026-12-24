@@ -65,7 +65,7 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: oklch(0.53 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
@@ -78,10 +78,10 @@
   --chart-4: oklch(0.55 0.2 330);
   --chart-5: oklch(0.6 0.12 200);
   /* Outcome colours: a sample (or group) solved vs not, and the highlighted final answer. */
-  --correct: oklch(0.56 0.14 155);
-  --correct-soft: oklch(0.56 0.14 155 / 12%);
-  --incorrect: oklch(0.58 0.19 25);
-  --incorrect-soft: oklch(0.58 0.19 25 / 10%);
+  --correct: oklch(0.5 0.14 155);
+  --correct-soft: oklch(0.5 0.14 155 / 12%);
+  --incorrect: oklch(0.54 0.19 25);
+  --incorrect-soft: oklch(0.54 0.19 25 / 10%);
   --answer: oklch(0.88 0.12 90 / 60%);
   --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0);
@@ -210,7 +210,9 @@
 }
 .journal a {
   color: var(--accent);
-  text-decoration-color: color-mix(in oklch, var(--accent) 40%, transparent);
+  /* Tailwind's reset removes underlines; without one, a link in a sentence is marked by colour alone. */
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in oklch, var(--accent) 70%, transparent);
   text-underline-offset: 0.2em;
 }
 .journal a:hover {
@@ -242,18 +244,6 @@
   font-size: 1.2rem;
   line-height: 1.6;
 }
-.journal-status {
-  margin-top: 1.75rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
-  border-block: 1px solid var(--ink);
-  padding-block: 0.45rem;
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-2);
-}
 .journal-entry {
   margin-top: 4.5rem;
   padding-top: 1.5rem;
@@ -261,10 +251,8 @@
   scroll-margin-top: 1.5rem;
 }
 .journal-meta {
-  font-size: 0.78rem;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--accent);
+  font-size: 0.95rem;
+  color: var(--ink-2);
   display: flex;
   flex-wrap: wrap;
   align-items: center;

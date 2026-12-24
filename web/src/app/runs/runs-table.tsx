@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/table";
 import { paths, type RunSummary, useJson } from "@/lib/api";
 import { configOutliers } from "@/lib/config-diff";
+import { REPO_URL } from "@/lib/site";
 
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
 // One precision per column, so values line up and compare at a glance.
@@ -113,7 +114,7 @@ export function RunsTable() {
                 <TableCell className="font-mono text-xs">
                   {run.git_sha ? (
                     <a
-                      href={`https://github.com/Padraigobrien08/grpo-lab/commit/${run.git_sha}`}
+                      href={`${REPO_URL}/commit/${run.git_sha}`}
                       className="text-muted-foreground hover:text-foreground hover:underline"
                     >
                       {run.git_sha.slice(0, 7)}

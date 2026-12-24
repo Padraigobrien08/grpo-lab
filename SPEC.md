@@ -1,18 +1,19 @@
-# grpo-lab: RL Post-Training of Small LLMs, From Scratch
+# What does GRPO change in a small language model?
 
-> Working title. Target audience: ML Research Engineering hiring panels.
+This is the project plan. For results so far, see the [README](README.md).
 
-## 1. Pitch
+## 1. Summary
 
 A from-scratch PyTorch implementation of GRPO-style RL fine-tuning for small language models.
-It comes with a rigorous ablation study and a web dashboard for looking inside training: rollout groups,
-advantages, token-level KL, and reward hacking.
+It compares published variants of the algorithm over several seeds, and includes a web dashboard for
+looking inside training: rollout groups, advantages, token-level KL, and reward hacking.
 
-The project should show three things:
+The work has three parts:
 
-1. **I can implement modern RL post-training correctly.** Evidence: parity with a reference implementation, plus unit-tested loss math.
-2. **I can run experiments like a researcher.** Evidence: a research question, baselines, multiple seeds, confidence intervals, ablations, and a technical report.
-3. **I can build the tooling researchers need.** Evidence: a GRPO-specific dashboard that W&B can't give you.
+1. **Implementation:** the training algorithm, with unit-tested loss maths and a comparison against a
+   reference implementation.
+2. **Experiments:** research questions, baselines, several seeds, confidence intervals and ablations.
+3. **Tooling:** a dashboard for GRPO's groups of samples, which general experiment trackers don't show.
 
 ## 2. Research questions (end goal)
 
@@ -25,8 +26,7 @@ The project should show three things:
   Then build a detector over logged rollout statistics.
 - *(Secondary)* **RQ3: Does the KL penalty help at this scale?** Compare β = 0 against β > 0.
 
-RQ2 is the most distinctive part. It connects RL to evaluation and observability, and it's a live
-safety and alignment topic.
+RQ2 connects RL to evaluation and to work on AI safety.
 
 ## 3. Scope
 
@@ -50,11 +50,11 @@ viewable in a dashboard.
 | Deploy | Dashboard hosted with recorded runs. No GPU needed to view it |
 
 **MVP exit criteria**
-- [ ] `uv run train --config configs/gsm8k_grpo.yaml` reproduces a run from a clean checkout.
-- [ ] Trained model beats base on GSM8K test, with non-overlapping 95% CIs across 3 seeds.
-- [ ] All algorithm unit tests pass. A smoke test runs in CI on a tiny model.
-- [ ] Dashboard deployed. A reviewer can open a run and inspect rollout groups at any step.
-- [ ] README with the result plot, how to reproduce, and what went wrong along the way.
+- [x] `uv run train --config trainer/configs/gsm8k_grpo.yaml` reproduces a run from a clean checkout.
+- [x] Trained model beats base on GSM8K test, with non-overlapping 95% CIs across 3 seeds.
+- [x] All algorithm unit tests pass. A smoke test runs in CI on a tiny model.
+- [x] Dashboard deployed. A reviewer can open a run and inspect rollout groups at any step.
+- [x] README with the result plot, how to reproduce, and what went wrong along the way.
 
 ### 3.2 End goal
 
@@ -87,13 +87,13 @@ Everything in the MVP, plus:
 
 ### 4.1 What's written from scratch vs. what's library code
 
-| From scratch (the skill being shown) | Library code (infrastructure) |
+| From scratch | Library code (infrastructure) |
 |---|---|
 | Rollout orchestration, group sampling | `transformers` model and tokenizer |
 | Advantage computation and normalisation variants | `peft` for LoRA |
 | Policy loss, clipping, token/sequence aggregation | `vllm` for fast generation (end goal) |
 | KL estimators, reference model handling | `datasets` for loading |
-| Reward functions and verifiers, SQL sandbox | W&B (optional, for your own debugging) |
+| Reward functions and verifiers, SQL sandbox | W&B (optional, for debugging) |
 | Training loop, checkpointing, eval harness | |
 | Run store, API, dashboard | |
 
@@ -102,7 +102,7 @@ TRL is used **only** as the parity reference, never in the trainer.
 ### 4.2 Repo layout (uv workspace + pnpm)
 
 ```
-grpo-lab/
+what-grpo-changes/
 ├── pyproject.toml              # uv workspace root
 ├── trainer/
 │   ├── src/grpo_lab/
@@ -140,7 +140,7 @@ policy entropy · KL to reference · clip fraction · grad norm · **fraction of
 
 1. **Runs:** a table of runs with config diff, status, and final metrics.
 2. **Run detail:** metric curves with smoothing, and step markers that link into the inspector.
-3. **Rollout inspector (hero feature):** pick a step and a prompt to see all G samples in the group,
+3. **Rollout inspector:** pick a step and a prompt to see all G samples in the group,
    their rewards, advantages, and lengths. Click a sample for a token heatmap (KL / entropy / ratio).
    A step slider shows how answers to the same prompt evolve over training.
 4. **Compare:** overlay runs grouped by config, with mean ± CI bands across seeds. This view produces the ablation figures.
@@ -151,15 +151,15 @@ policy entropy · KL to reference · clip fraction · grad norm · **fraction of
 
 | # | Milestone | Done when |
 |---|---|---|
-| M0 | Scaffold | uv workspace, pnpm app, CI running lint + tests |
-| M1 | Algorithm core | Advantages/loss/KL implemented and unit-tested; tiny-model smoke run locally |
-| M2 | First real run | GSM8K run on rented GPU; reward and accuracy go up |
-| M3 | Eval + rigor | Eval harness; 3-seed base-vs-GRPO result with CIs |
-| M4 | Dashboard v1 | API + Runs / Run detail / Rollout inspector; deployed with recorded runs |
+| M0 (done) | Scaffold | uv workspace, pnpm app, CI running lint + tests |
+| M1 (done) | Algorithm core | Advantages/loss/KL implemented and unit-tested; tiny-model smoke run locally |
+| M2 (done) | First real run | GSM8K run on rented GPU; reward and accuracy go up |
+| M3 (done) | Eval + rigor | Eval harness; 3-seed base-vs-GRPO result with CIs |
+| M4 (done) | Dashboard v1 | API + Runs / Run detail / Rollout inspector; deployed with recorded runs |
 | **MVP** | | **Exit criteria in §3.1 met** |
 | M5 | Parity | Matches TRL GRPOTrainer within seed noise |
 | M6 | vLLM | Rollout engine + weight sync; throughput numbers |
-| M7 | RQ1 ablations | Loss variants × 3 seeds; Compare view |
+| M7 (in progress) | RQ1 ablations | Loss variants × 3 seeds; Compare view |
 | M8 | SQL domain | Spider execution reward + sandbox |
 | M9 | RQ2 reward hacking | Flawed verifiers, gold tracking, detector, Reward hacking view |
 | M10 | Polish | Live mode, Playground, 1.5B scale point |
@@ -184,11 +184,10 @@ policy entropy · KL to reference · clip fraction · grad norm · **fraction of
 | Frontend scope creep | No frontend work until M3 is done; read-only first; reuse shadcn charts |
 | Run store bloat | Token traces only for sampled groups; compress Parquet |
 | SQL execution safety | Read-only SQLite copies, statement timeout, no ATTACH/PRAGMA |
-| "Just a tutorial" perception | The research questions, parity check, and failure analysis are what separate this from a tutorial. Don't cut them |
 
-## 9. Open questions
+## 9. Decisions made along the way
 
-- GPU provider (Modal / RunPod / Lambda / Colab Pro)?
-- Qwen2.5-0.5B (most published baselines) vs. Qwen3-0.6B (newer)?
-- Host the API publicly (Fly/Render) or ship recorded runs as static JSON on Vercel? The static option is cheaper and has no cold starts.
-- Project name.
+- **GPU provider:** RunPod.
+- **Model:** Qwen2.5-0.5B-Instruct, which has the most published baselines.
+- **Hosting:** recorded runs as static JSON on Vercel, which is cheaper than a public API and has no
+  cold starts.

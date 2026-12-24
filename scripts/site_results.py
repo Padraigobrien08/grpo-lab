@@ -67,7 +67,7 @@ GROUP_KINDS = {
 }
 KS = [1, 4, 8, 16]
 ENTROPY_BIN = 15  # steps averaged per plotted point
-LAST_STEPS = 20  # window for end-of-training values, as in the README's M7 table
+LAST_STEPS = 20  # window for end-of-training values, as in the README's recipe table
 RUNS = {
     "grpo": ["gsm8k-grpo", "gsm8k-grpo-seed1", "gsm8k-grpo-seed2"],
     "drgrpo": ["m7-drgrpo-s0", "m7-drgrpo-s1", "m7-drgrpo-s2"],

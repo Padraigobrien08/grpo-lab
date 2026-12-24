@@ -1,5 +1,6 @@
 import "katex/dist/katex.min.css";
 
+import { MathBlock } from "@/components/math-block";
 import { renderTex, splitMath } from "@/lib/math";
 import { cn } from "@/lib/utils";
 
@@ -52,17 +53,18 @@ export function CompletionText({
         </code>
       );
     }
-    const Tag = seg.display ? "div" : "span";
+    const className = cn(
+      "whitespace-normal",
+      seg.display && "my-1 overflow-x-auto",
+      answer && "rounded bg-answer px-1",
+      answer && seg.display && "w-fit max-w-full",
+      marked,
+    );
+    if (seg.display) return <MathBlock key={i} html={html} className={className} />;
     return (
-      <Tag
+      <span
         key={i}
-        className={cn(
-          "whitespace-normal",
-          seg.display && "my-1 overflow-x-auto",
-          answer && "rounded bg-answer px-1",
-          answer && seg.display && "w-fit",
-          marked,
-        )}
+        className={className}
         // KaTeX escapes the TeX it renders, and trust is off (see lib/math.ts)
         dangerouslySetInnerHTML={{ __html: html }}
       />

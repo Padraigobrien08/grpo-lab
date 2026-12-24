@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { InspectorSkeleton } from "@/components/states";
 
 import { RolloutInspector } from "./inspector";
+
+export const metadata: Metadata = {
+  title: "Rollouts",
+  description: "Eight answers to one training question, with the reward and advantage each one got.",
+};
 
 // /rollouts?id=<run>&step=<step>&prompt=<prompt_id>, all query params (see app/run/page.tsx).
 export default function RolloutsPage() {
