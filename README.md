@@ -5,8 +5,8 @@ looking inside training: **[grpo-lab-seven.vercel.app](https://grpo-lab-seven.ve
 (recorded runs; no GPU or server behind it). See [SPEC.md](SPEC.md) for the research questions, scope and milestones.
 
 **Status:** MVP done (M0–M4: scaffold, algorithm core, first GSM8K run, eval harness, dashboard).
-M7 (RQ1 ablations) has three seeds each of Dr. GRPO and DAPO-lite, below. Next: DAPO's dynamic
-sampling, and M5 (parity with TRL's `GRPOTrainer`); see
+M7 (RQ1 ablations) has three seeds each of Dr. GRPO and DAPO-lite, and one of vanilla GRPO without
+the format reward, below. Next: DAPO's dynamic sampling, and M5 (parity with TRL's `GRPOTrainer`); see
 [SPEC.md](SPEC.md) §6.
 
 ## Result
@@ -45,10 +45,22 @@ is the problem DAPO's dynamic sampling exists to fix, and "lite" leaves it out. 
 in `report/m7-drgrpo.json` and `report/m7-dapo-lite.json` (`evaluate compare --json`). The six
 runs cost $8.82 of GPU.
 
-**Not run yet:** `scripts/m7_run.sh` also has a `no-format` variant (`task.params.format_weight=0.0`),
-which drops the 0.1 reward for boxing an answer. In 116 of the 215 logged vanilla groups with no
-right answer, the box was the only thing separating the samples; this run would test whether that
-affects accuracy. `PILOT=1 bash scripts/m7_run.sh no-format 0` is a 20-step check without scoring.
+**Does the format reward matter?** In 116 of the 215 logged vanilla groups with no right answer, the
+0.1 reward for boxing an answer was the only thing separating the samples. The `no-format` variant
+(`task.params.format_weight=0.0`) drops it. One seed so far, all 1319 test problems:
+
+| | Base | Vanilla GRPO (3 seeds) | `no-format` (seed 0) |
+|---|---|---|---|
+| pass@1 | 31.7 | 46.9, 47.5, 46.8 | 46.6 |
+| Greedy | 47.6 | 53.1, 54.1, 53.6 | 53.7 |
+| Greedy answers with a valid box | 94.1 | 97.7, 97.9, 97.0 | 97.0 |
+
+Dropping it made no visible difference. Against vanilla seed 0, paired by problem, greedy changes by
++0.6 points (95% CI [−1.6, +2.9]) and pass@1 by −0.3 ([−1.1, +0.4]). The model learns to box anyway,
+because an unboxed answer never counts as correct, so what this removes is the reward for boxing a
+wrong one. pass@1 is just below all three vanilla seeds, so a small cost isn't ruled out; that needs
+seeds 1 and 2. The comparison with base is in `report/m7-no-format.json`. Pilot and run cost $2.64 of
+GPU. `PILOT=1 bash scripts/m7_run.sh no-format 1` is a 20-step check without scoring.
 
 ## Layout
 
@@ -197,7 +209,7 @@ the first `log.trace_groups` groups (default 2; `0` turns it off). For those gro
 π/π_old. One scale is shared across the group so siblings compare token by token; hover a token
 for all its values. The values are copied from tensors the update already computes, so tracing
 adds no forward passes. On GSM8K it adds 4–7 MB of snapshot JSON per 300-step run (measured on
-the six M7 runs; shorter answers make smaller traces).
+the six Dr. GRPO and DAPO-lite runs; shorter answers make smaller traces).
 Ratio is exactly 1 when `algo.num_iterations` is 1, and KL is absent when `algo.beta` is 0, so
 the inspector disables those views.
 
