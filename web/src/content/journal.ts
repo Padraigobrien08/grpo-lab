@@ -248,4 +248,23 @@ export const JOURNAL: JournalEntry[] = [
       "Rollouts are logged every ten steps, so this is a sample of training. We haven't tested whether these pushes change accuracy; that would need a run with the format reward off.",
     links: [{ label: "How it learns", href: "/how-it-learns" }],
   },
+  {
+    id: "no-format-seed-0",
+    date: "2026-12-24",
+    milestone: "M7 · RQ1 ablations",
+    title: "Dropping the format reward made no visible difference",
+    body: [
+      "Half the all-wrong groups could only teach the model to finish its answer, because the 0.1 for boxing was all that separated the samples. So we ran vanilla GRPO again, seed 0, with that reward off. It scored 53.7% greedy on all 1,319 test problems, against 53.1%, 54.1% and 53.6% for the vanilla seeds, and 46.6% at pass@1 against 46.9%, 47.5% and 46.8%.",
+      "The model learned to box anyway: 97.0% of its greedy answers have a valid box, up from 94.1% for the base model. The verifier only counts a boxed answer as correct, so boxing still pays whenever the maths is right. What this run took away is the reward for boxing a wrong answer.",
+      "It did cost signal early on. All eight rewards matched in 32% of groups over the pilot's 20 steps, against 13% for the same steps of vanilla seed 0. By the last 20 steps of the full run the gap was small: 37%, against 27% to 35% for the vanilla seeds.",
+    ],
+    figures: [
+      { value: "+0.6 pts", label: "greedy vs vanilla seed 0, paired; 95% CI −1.6 to +2.9" },
+      { value: "46.6%", label: "pass@1, against a vanilla mean of 47.1%" },
+      { value: "$2.64", label: "of GPU for the pilot and the run, read off the RunPod balance" },
+    ],
+    caveat:
+      "One seed. pass@1 came in just below all three vanilla seeds, so a small cost isn't ruled out. The run also finished while the laptop meant to collect it was asleep with its lid shut; the results waited on the network volume, and we restarted the pod the next morning to fetch them.",
+    links: [{ label: "The run", href: "/run?id=m7-no-format-s0-20261223-224720-ba9da1" }],
+  },
 ];
