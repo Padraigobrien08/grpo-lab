@@ -1,1 +1,1 @@
-"""Read-only API over the grpo-lab run store."""
+"""Read-only API over the run store."""

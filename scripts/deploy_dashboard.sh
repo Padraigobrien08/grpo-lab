@@ -22,5 +22,6 @@ uv run export-static
 echo '{"cleanUrls": true}' > web/out/vercel.json
 
 # `pnpm build` wipes web/out (and any .vercel link in it), so link to the project on every run.
+# The Vercel project keeps its old name: renaming it would change the site's address.
 $VERCEL link --yes --project grpo-lab --cwd web/out
 $VERCEL deploy --cwd web/out $TARGET

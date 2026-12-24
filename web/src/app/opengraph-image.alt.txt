@@ -1,0 +1,1 @@
+A grid of 1,319 squares, one per test problem: grey for right both times, teal for fixed, orange for broken, pale for still wrong.

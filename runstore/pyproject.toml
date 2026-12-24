@@ -1,7 +1,7 @@
 [project]
 name = "runstore"
 version = "0.1.0"
-description = "On-disk run store shared by the grpo-lab trainer (writer) and API (reader)."
+description = "On-disk run store shared by the trainer (writer) and API (reader)."
 requires-python = ">=3.12"
 dependencies = ["pyarrow>=17"]
 

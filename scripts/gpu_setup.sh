@@ -14,7 +14,7 @@ if ! command -v uv >/dev/null; then
 fi
 export PATH="$HOME/.local/bin:$PATH"
 
-# On RunPod only /workspace (the network volume, see README) outlives the pod (~ is wiped), so keep
+# On RunPod only /workspace (the network volume, see docs/running-on-a-gpu.md) outlives the pod (~ is wiped), so keep
 # the HF cache, uv cache and uv's Python there, shared by every pod that mounts the volume: the venv
 # in /workspace links to that Python. Copy mode avoids cross-device hard-link warnings. On a new or
 # restarted pod, just rerun this script: everything is cached.
@@ -45,4 +45,4 @@ print("model + dataset cached")
 EOF
 
 uv run pytest -q
-echo "ready. next: pilot run (see README 'Running on a GPU')"
+echo "ready. next: pilot run (see docs/running-on-a-gpu.md)"

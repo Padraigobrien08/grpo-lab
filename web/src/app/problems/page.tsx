@@ -8,7 +8,7 @@ import { serif } from "@/lib/fonts";
 import { ProblemMap } from "./problem-map";
 
 export const metadata: Metadata = {
-  title: "Problems · grpo-lab",
+  title: "Problems",
   description: "Every GSM8K test problem: what training fixed, what it broke, and each run's answer.",
 };
 

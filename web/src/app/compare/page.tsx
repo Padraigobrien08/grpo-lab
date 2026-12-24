@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { LoadingBlock } from "@/components/states";
 
 import { CompareView } from "./compare-view";
+
+export const metadata: Metadata = {
+  title: "Compare",
+  description: "Training curves for each recipe, averaged over seeds.",
+};
 
 export default function ComparePage() {
   return (
@@ -12,8 +18,9 @@ export default function ComparePage() {
         <p className="max-w-3xl text-sm text-muted-foreground">
           Runs grouped by training config, with seeds of the same config pooled. Name, seed,
           device and logging settings don&apos;t split a group. The group with the most runs is the
-          baseline; every other group is labelled by what it changes. Headline numbers belong to
-          the full-test-set evals in the README, not these in-training curves.
+          baseline; every other group is labelled by what it changes. These curves use a 500-problem
+          subset scored during training, so they differ a little from the full-test-set results
+          on the front page.
         </p>
       </header>
       <Suspense fallback={<LoadingBlock rows={6} />}>

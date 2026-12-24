@@ -14,7 +14,7 @@ from runstore import RunStore
 
 def create_app(store_dir: str | None = None) -> FastAPI:
     store = RunStore(store_dir or os.environ.get("GRPO_STORE", "runs"))
-    app = FastAPI(title="grpo-lab API", version="0.1.0")
+    app = FastAPI(title="What GRPO changes API", version="0.1.0")
     app.add_middleware(
         CORSMiddleware,
         allow_origins=os.environ.get("GRPO_CORS_ORIGINS", "http://localhost:3000").split(","),

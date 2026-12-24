@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import results from "@/content/results.json";
 import { serif } from "@/lib/fonts";
+import { REPO_URL } from "@/lib/site";
 import { EntropyChart, PassAtK, ProblemGrid } from "./home-figures";
 
 const pct = (v: number) => `${(100 * v).toFixed(1)}%`;
@@ -36,20 +37,24 @@ export default function Home() {
         <div className="grid gap-x-16 gap-y-10 lg:grid-cols-2">
           <div>
             <h1 className="text-4xl leading-[1.08] font-medium tracking-[-0.02em] text-balance sm:text-5xl lg:text-[2.75rem] 2xl:text-6xl">
-              {Math.round(100 * gain.mean)} points better at school maths. Underneath,{" "}
-              {Math.round(results.mean_fixed)} problems fixed and {Math.round(results.mean_broke)}{" "}
-              broken.
+              Training fixed {Math.round(results.mean_fixed)} maths problems and broke{" "}
+              {Math.round(results.mean_broke)}, a net gain of {Math.round(100 * gain.mean)} points
             </h1>
             <p className="mt-6 max-w-[62ch] text-lg leading-normal text-(--ink-2) 2xl:text-xl">
-              I wrote GRPO, the reinforcement learning method from DeepSeekMath, from scratch in
-              PyTorch and trained Qwen2.5-0.5B with it on GSM8K. Accuracy went from{" "}
-              {pct(results.base)} to {pct(results.trained)} on average over {gain.n} seeds (95% CI
-              on the gain: {pts(gain.low)} to {pts(gain.high)} points).
+              What does GRPO, the reinforcement learning method from DeepSeekMath, change in a small
+              language model? This project implements it from scratch in PyTorch and trains
+              Qwen2.5-0.5B on GSM8K. Accuracy went from {pct(results.base)} to{" "}
+              {pct(results.trained)} on average over {gain.n} seeds (95% CI on the gain:{" "}
+              {pts(gain.low)} to {pts(gain.high)} points).
+            </p>
+            <p className="mt-4 max-w-[62ch] text-base text-(--ink-2)">
+              A project by Padraig O&rsquo;Brien, built with Claude Code, which co-wrote the code
+              and this site.
             </p>
             <p className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-lg 2xl:text-xl">
               <Link href="/runs">Open the runs</Link>
               <Link href="/journal">Read how it went</Link>
-              <a href="https://github.com/Padraigobrien08/grpo-lab">Code on GitHub</a>
+              <a href={REPO_URL}>Code on GitHub</a>
             </p>
           </div>
           <ProblemGrid {...results.shown} total={results.num_problems} />

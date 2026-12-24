@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { RunSkeleton } from "@/components/states";
 
 import { RunDetailView } from "./run-detail";
+
+export const metadata: Metadata = {
+  title: "Run details",
+  description: "One training run: its config, metric curves and logged samples.",
+};
 
 // The run id is a query param (/run?id=...), not a dynamic segment, so this one static page
 // serves every run: from the live API in development and from the snapshot when deployed.
