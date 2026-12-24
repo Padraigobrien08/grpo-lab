@@ -6,6 +6,9 @@ members = ["runstore", "trainer", "api"]
 dev = ["pytest>=8.3", "ruff>=0.8", "httpx>=0.27"]
 # README/report figures only: `uv run --group report python scripts/report_figures.py`
 report = ["matplotlib>=3.9"]
+# Reference implementation for trainer/tests/test_trl_parity.py; the trainer never imports it.
+# Pinned: the test sets TRL options by name, and TRL's defaults change between releases.
+parity = ["trl==1.20.0"]
 
 [tool.ruff]
 line-length = 100
