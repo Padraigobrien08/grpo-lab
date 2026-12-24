@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Fragment } from "react";
 
-import { JOURNAL, type JournalEntry, STATUS } from "@/content/journal";
+import { JOURNAL, type JournalEntry } from "@/content/journal";
 import { serif } from "@/lib/fonts";
 
 export const metadata: Metadata = {
-  title: "What we did · grpo-lab",
-  description: "The grpo-lab lab notebook: each milestone, what it found, and what went wrong.",
+  title: "Journal",
+  description: "What was tried, what it showed and what went wrong, in date order.",
 };
 
 /** Backticked spans become inline code; everything else stays plain text. */
@@ -29,7 +29,7 @@ function Entry({ entry }: { entry: JournalEntry }) {
       <p className="journal-meta">
         <time dateTime={entry.date}>{dateFmt.format(new Date(`${entry.date}T12:00:00Z`))}</time>
         <span aria-hidden> · </span>
-        {entry.milestone}
+        {entry.topic}
         {entry.status === "in-progress" && <span className="journal-live">In progress</span>}
       </p>
       <h2 id={`${entry.id}-title`} className="journal-title">
@@ -64,9 +64,9 @@ function Entry({ entry }: { entry: JournalEntry }) {
           {entry.links.map((l) => (
             <li key={l.href}>
               {l.href.startsWith("/") ? (
-                <Link href={l.href}>{l.label} →</Link>
+                <Link href={l.href}>{l.label}</Link>
               ) : (
-                <a href={l.href}>{l.label} ↗</a>
+                <a href={l.href}>{l.label}</a>
               )}
             </li>
           ))}
@@ -82,17 +82,11 @@ export default function JournalPage() {
     <div className={`journal ${serif.variable} flex-1`}>
       <main className="mx-auto w-full max-w-5xl px-4 pt-12 pb-24 sm:px-6">
         <header className="journal-head">
-          <h1>From-scratch GRPO lifts a 0.5B model six points on GSM8K. This is how we got there.</h1>
+          <h1>Journal</h1>
           <p className="journal-lede">
-            The grpo-lab notebook, newest entry first. Titles say what we found rather than what we
-            did, and we measured every number on the page ourselves; where something went wrong, or
-            a figure hides a catch, the entry ends with a caveat.
+            What was tried, what it showed and what went wrong, newest first. Every number was
+            measured in this project. &ldquo;We&rdquo; is Padraig O&rsquo;Brien and Claude Code.
           </p>
-          <ul className="journal-status" aria-label="Current state">
-            {STATUS.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ul>
         </header>
         {entries.map((e) => (
           <Entry key={e.id} entry={e} />

@@ -12,7 +12,7 @@ import { BeforeAfter } from "../home-figures";
 import { ExampleTabs } from "./example-tabs";
 
 export const metadata: Metadata = {
-  title: "Answers · grpo-lab",
+  title: "Answers",
   description: "The same maths problems answered before and after GRPO, in full.",
 };
 
@@ -97,7 +97,7 @@ export default function AnswersPage() {
           Same question, before and after training
         </h1>
         <p className="mt-3 max-w-[75ch] text-lg leading-normal text-(--ink-2)">
-          Five problems I picked to show different things that happened, good and bad. The answers
+          Five problems, picked by hand to show different things that happened, good and bad. The answers
           are complete and unedited, from the base model and from GRPO seed {answers.seed}. The
           passage that decided each one is highlighted.
         </p>

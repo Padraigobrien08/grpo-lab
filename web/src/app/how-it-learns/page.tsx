@@ -7,7 +7,7 @@ import { GroupSim } from "./group-sim";
 import { WastedGroups } from "./wasted-groups";
 
 export const metadata: Metadata = {
-  title: "How it learns · grpo-lab",
+  title: "How it learns",
   description: "How GRPO turns eight answers to one question into a push up or down for each.",
 };
 
@@ -56,8 +56,8 @@ export default function HowItLearnsPage() {
             <p className="mt-4 max-w-[62ch] text-lg leading-normal text-(--ink-2)">
               With GSM8K&rsquo;s own answer format, about 6% of the base model&rsquo;s sampled
               answers were right. At that rate about six groups in ten are all wrong, with no right
-              answer to push towards. Switching to the boxed format Qwen expects fixed it before I
-              rented a GPU.
+              answer to push towards. Switching to the boxed format Qwen expects fixed it before any
+              GPU time was spent.
             </p>
             <p className="mt-4 max-w-[62ch] text-lg leading-normal text-(--ink-2)">
               This sum treats every question as equally hard, so it is a low estimate. In training{" "}
