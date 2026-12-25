@@ -238,6 +238,6 @@ export const JOURNAL: JournalEntry[] = [
     ],
     caveat:
       "TRL passed but came in below all three of our seeds on both scores, and one run can't say whether that gap is real. The greedy range is wide enough that every Dr. GRPO and DAPO-lite run falls inside it too, so the first test is the stronger evidence.",
-    links: [{ label: "The run", href: "/run?id=m5-trl-s0-20261224-152424-caa9af" }, PR(13)],
+    links: [{ label: "The run", href: "/run?id=m5-trl-s0-20261224-152424-caa9af" }, PR(13), PR(14)],
   },
 ];
