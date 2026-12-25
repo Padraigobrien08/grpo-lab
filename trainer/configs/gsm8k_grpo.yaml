@@ -23,8 +23,8 @@ algo:
 train:
   steps: 300
   prompts_per_step: 16
-  # Sequences per forward/backward. Completion logits alone are 8 x 512 x 152k fp32 = 2.5 GB;
-  # raise this once the pilot's memory/peak_gb shows headroom.
+  # Sequences per forward/backward. Peak memory is about 12.5 GB at 8, 14.6 at 16 and 18.8 at 32
+  # (simulated, not yet measured on a GPU). Changing it changes only speed and rounding.
   micro_batch_size: 8
   lr: 1.0e-6
   warmup_steps: 10
