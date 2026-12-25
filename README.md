@@ -65,6 +65,33 @@ wrong one. pass@1 is just below all three vanilla seeds, so a small cost isn't r
 seeds 1 and 2. The comparison with base is in `report/m7-no-format.json`. Pilot and run cost $2.64 of
 GPU. `PILOT=1 bash scripts/m7_run.sh no-format 1` is a 20-step check without scoring.
 
+### Does it match an existing implementation?
+
+We checked this trainer against `GRPOTrainer` from TRL, Hugging Face's reinforcement learning library
+(version 1.20.0), in two ways.
+
+**Same inputs, same updates.** `trainer/tests/test_trl_parity.py` runs both training loops on a tiny
+model with the same completions. Gradients and final weights agree to about 1 part in 100,000 or
+better, for GRPO, Dr. GRPO, DAPO-lite and GRPO with two passes per batch. It also sets eight TRL
+options wrong, one at a time, and the test notices each one. It runs in CI.
+
+**A full run.** `scripts/m5_run.sh` trains the vanilla config with TRL, on the same prompts in the
+same order as our seed 0. Before the run we fixed the range where a fourth seed of ours should land
+95% of the time, and counted a score inside it as a pass:
+
+| | Base | Our 3 seeds | Pass range | TRL (seed 0) |
+|---|---|---|---|---|
+| Greedy | 47.6 | 53.1, 54.1, 53.6 | 51.0–56.2 | 52.3 |
+| pass@1 | 31.7 | 46.9, 47.5, 46.8 | 45.3–48.8 | 46.2 |
+
+Both scores pass, and both are below all three of our seeds. Paired by problem, the greedy gap is
+within noise against each seed. On pass@1 TRL is behind by 0.7, 1.3 and 0.6 points, and the first
+two 95% CIs exclude zero ([−1.4, −0.0] and [−2.0, −0.5]). Those CIs leave out the luck of the
+training seed, so one run can't say whether the gap is real. The greedy range is also wide: every
+Dr. GRPO, DAPO-lite and `no-format` run falls inside it. So the full run would only catch a large
+difference, and the exact test is the stronger evidence. The comparison with base is in
+`report/m5-trl.json`. The pod cost $1.95.
+
 ## What went wrong
 
 Algorithm and training:
@@ -102,8 +129,7 @@ Known limitations:
 - The in-training `eval/accuracy` curve uses a 500-problem slice of the **test** set. It's a
   progress signal only. The headline numbers score the final checkpoint on the full test set,
   never a step picked from that curve.
-- No parity check against a reference implementation yet. Until then, correctness rests on the unit
-  tests below and the learning result above.
+- The full run against TRL is one seed. It could miss a difference of a point or two.
 
 ## Quickstart
 
@@ -146,10 +172,11 @@ uv run train --config trainer/configs/toy.yaml --override algo.beta=0.0 --overri
 - **Log-probs:** match a manual log-softmax; unaffected by left padding; **equal to the distribution
   `generate()` actually sampled from** (temperature included).
 - **KL:** k1/k3 estimators match the exact KL in expectation; k3 has lower variance.
+- **Against TRL:** the same gradients, learning rates and final weights as `GRPOTrainer`, given the
+  same completions. This one needs `uv run --group parity pytest trainer/tests/test_trl_parity.py`.
 - **End-to-end:** the full loop raises reward from chance (~0.06) to >0.8 on the toy task, for
   vanilla GRPO and a Dr. GRPO/DAPO-style variant with μ=2.
 
 ## What's next
 
-A side-by-side run against TRL's `GRPOTrainer`, to check this implementation against a reference, and
-DAPO's dynamic sampling. The full plan is in [SPEC.md](SPEC.md).
+DAPO's dynamic sampling, which replaces the groups that carry no signal. The full plan is in [SPEC.md](SPEC.md).

@@ -19,6 +19,10 @@ restart and its results are stuck there (see [What went wrong](../README.md#what
 any pod in its data center, including a cheap CPU pod. So the caches carry over to the next pod, and
 you can terminate pods instead of stopping them.
 
+RunPod won't create a network volume with less than $5 in the account (seen on 2026-12-24). Below
+that, a pod volume works if you copy `runs/`, `evals/` and `checkpoints/` to your machine while the
+run is going, and check the copy before deleting the pod, because deleting it deletes the volume.
+
 Use the pod's **"SSH over exposed TCP"** command (`ssh root@<ip> -p <port>`), not the
 `ssh.runpod.io` proxy: the proxy doesn't support rsync or scp.
 

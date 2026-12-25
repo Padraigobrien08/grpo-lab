@@ -106,8 +106,9 @@ export default function Home() {
             <div>
               <dt className="font-semibold">Is the implementation right?</dt>
               <dd className="mt-1 text-(--ink-2)">
-                The loss maths is unit-tested. The side-by-side run against TRL&rsquo;s trainer
-                hasn&rsquo;t been done yet.
+                Given the same answers, it makes the same updates as TRL&rsquo;s trainer. A full run
+                with TRL scored 52.3%, inside the range we set beforehand but below all three of our
+                seeds.
               </dd>
             </div>
             <div>

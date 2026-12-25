@@ -220,4 +220,24 @@ export const JOURNAL: JournalEntry[] = [
       "This is one seed. With one sampled answer it came in just below all three vanilla seeds, so a small cost isn't ruled out.",
     links: [{ label: "The run", href: "/run?id=m7-no-format-s0-20261223-224720-ba9da1" }, PR(11)],
   },
+  {
+    id: "trl-parity",
+    date: "2026-12-25",
+    topic: "Checking the trainer",
+    title: "Our trainer makes the same updates as TRL's, and a full TRL run passed",
+    body: [
+      "We wrote the training loop ourselves, so a mistake in it could have shaped every result here. To check, we compared it with `GRPOTrainer` from TRL, Hugging Face's reinforcement learning library.",
+      "First we gave both trainers the same tiny model and the same answers. Their gradients and final weights agree to about 1 part in 100,000 or better, for all three recipes. We then set eight TRL options wrong, one at a time, and the test noticed every one.",
+      "That test leaves out real sampling and the maths problems, so we also trained Qwen with TRL for 300 steps, on the same questions in the same order as our seed 0. Before starting, we worked out where a fourth seed of ours should land 95% of the time: 51.0% to 56.2% with greedy decoding, and 45.3% to 48.8% with one sampled answer. TRL scored 52.3% and 46.2%.",
+      "The first training batch had the same rewards and the same average length in both runs, so both trainers almost certainly sampled the same answers. By the second step they had drifted apart.",
+    ],
+    figures: [
+      { value: "52.3%", label: "greedy accuracy with TRL; our seeds 53.1%, 54.1%, 53.6%" },
+      { value: "46.2%", label: "right with one sampled answer; our seeds 46.9%, 47.5%, 46.8%" },
+      { value: "$1.95", label: "of GPU for the pilot and the run" },
+    ],
+    caveat:
+      "TRL passed but came in below all three of our seeds on both scores, and one run can't say whether that gap is real. The greedy range is wide enough that every Dr. GRPO and DAPO-lite run falls inside it too, so the first test is the stronger evidence.",
+    links: [{ label: "The run", href: "/run?id=m5-trl-s0-20261224-152424-caa9af" }, PR(13), PR(14)],
+  },
 ];
