@@ -1,6 +1,11 @@
+import pytest
 import torch
+from torch.utils._python_dispatch import TorchDispatchMode
 
-from grpo_lab.algo.logprobs import completion_logprobs
+from grpo_lab.algo import logprobs
+from grpo_lab.algo.logprobs import completion_logprobs, position_ids_from_mask
+from grpo_lab.config import ModelConfig, ToyModelConfig
+from grpo_lab.models import load_policy
 from grpo_lab.rollout import left_pad
 
 
@@ -56,3 +61,55 @@ def test_scored_distribution_matches_sampling_distribution(tiny_model):
         tiny_model, out.sequences, full_mask, prompt_len=ids.shape[1], temperature=temperature
     )
     torch.testing.assert_close(lp, expected, atol=1e-4, rtol=0)
+
+
+@pytest.mark.parametrize("positions", [1, 3, 4, 100])  # 7 completion tokens: uneven, and one chunk
+def test_chunking_does_not_change_values_or_gradients(tiny_model, monkeypatch, positions):
+    monkeypatch.setattr(logprobs, "POSITIONS_PER_CHUNK", positions)
+    prompt_len, temperature = 4, 0.7
+    ids = torch.randint(1, tiny_model.config.vocab_size, (3, prompt_len + 7))
+    mask = torch.ones_like(ids)
+    mask[0, :2] = 0  # left padding
+    weights = torch.randn(3, 7)
+
+    def gradients(logp: torch.Tensor) -> list[torch.Tensor]:
+        return list(torch.autograd.grad((logp * weights).sum(), list(tiny_model.parameters())))
+
+    logits = tiny_model(
+        input_ids=ids, attention_mask=mask, position_ids=position_ids_from_mask(mask)
+    ).logits[:, prompt_len - 1 : -1]
+    full = torch.log_softmax(logits / temperature, -1)
+    expected = full.gather(-1, ids[:, prompt_len:].unsqueeze(-1)).squeeze(-1)
+
+    logp, entropy = completion_logprobs(
+        tiny_model, ids, mask, prompt_len, temperature, return_entropy=True
+    )
+    torch.testing.assert_close(logp, expected, atol=1e-5, rtol=0)
+    torch.testing.assert_close(entropy, -(full.exp() * full).sum(-1), atol=1e-5, rtol=0)
+    for got, want in zip(gradients(logp), gradients(expected), strict=True):
+        torch.testing.assert_close(got, want, atol=1e-5, rtol=1e-4)
+
+
+def test_logits_are_never_built_for_every_position(monkeypatch):
+    """On a real vocabulary that tensor takes gigabytes, in forward and again in backward."""
+    monkeypatch.setattr(logprobs, "POSITIONS_PER_CHUNK", 2)
+    vocab, most = 48, 0  # unlike the hidden size, so only logits end in this dimension
+    model, _ = load_policy(
+        ModelConfig(toy=ToyModelConfig(vocab_size=vocab, hidden_size=32)), torch.device("cpu")
+    )
+
+    class LargestVocabTensor(TorchDispatchMode):
+        def __torch_dispatch__(self, func, types, args=(), kwargs=None):
+            nonlocal most
+            out = func(*args, **(kwargs or {}))
+            if isinstance(out, torch.Tensor) and out.dim() == 3 and out.shape[-1] == vocab:
+                most = max(most, out.shape[1])
+            return out
+
+    ids = torch.randint(1, vocab, (2, 3 + 8))
+    with LargestVocabTensor():
+        logp, _ = completion_logprobs(
+            model, ids, torch.ones_like(ids), prompt_len=3, return_entropy=True
+        )
+        logp.sum().backward()
+    assert most == 2
