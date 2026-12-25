@@ -157,7 +157,7 @@ policy entropy · KL to reference · clip fraction · grad norm · **fraction of
 | M3 (done) | Eval + rigor | Eval harness; 3-seed base-vs-GRPO result with CIs |
 | M4 (done) | Dashboard v1 | API + Runs / Run detail / Rollout inspector; deployed with recorded runs |
 | **MVP** | | **Exit criteria in §3.1 met** |
-| M5 | Parity | Matches TRL GRPOTrainer within seed noise |
+| M5 (done) | Parity | Matches TRL GRPOTrainer within seed noise |
 | M6 | vLLM | Rollout engine + weight sync; throughput numbers |
 | M7 (in progress) | RQ1 ablations | Loss variants × 3 seeds; Compare view |
 | M8 | SQL domain | Spider execution reward + sandbox |
